@@ -1,4 +1,8 @@
-import { getAcceptedContentTypes, getResponseStatus } from './open-api-utils.js'
+import {
+  getAcceptedContentTypes,
+  getResponseStatus,
+  toBody,
+} from './open-api-utils.js'
 
 describe(getAcceptedContentTypes, () => {
   it('returns a single content type as-is', () => {
@@ -71,5 +75,28 @@ describe(getResponseStatus, () => {
 
   it('returns undefined as the fallback', () => {
     expect(getResponseStatus({})).toBeUndefined()
+  })
+})
+
+describe(toBody, () => {
+  it.each`
+    query               | body
+    ${''}               | ${JSON.stringify({ val: 1 })}
+    ${'?example=two'}   | ${JSON.stringify({ val: 2 })}
+    ${'?example=three'} | ${'Cannot find example by name "three"'}
+  `('returns $body when example query is $query', ({ query, body }) => {
+    expect(
+      toBody(new Request(`http://test${query}`), {
+        description: '',
+        content: {
+          'application/json': {
+            examples: {
+              one: { value: { val: 1 } },
+              two: { value: { val: 2 } },
+            },
+          },
+        },
+      }),
+    ).toBe(body)
   })
 })

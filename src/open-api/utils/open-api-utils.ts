@@ -223,9 +223,14 @@ export function toBody(
         | OpenAPIV3.ExampleObject
         | OpenAPIV3_1.ExampleObject
         | undefined
-      return exampleByName
-        ? exampleByName.value
-        : `Cannot find example by name "${exampleName}"`
+
+      if (!exampleByName) {
+        return `Cannot find example by name "${exampleName}"`
+      }
+      if (typeof exampleByName.value === 'object') {
+        return JSON.stringify(exampleByName.value)
+      }
+      return exampleByName.value
     }
 
     // Otherwise, use the first example.
